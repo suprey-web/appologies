@@ -1,0 +1,459 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1a0533 0%, #3d0a6b 20%, #7b0e5e 40%, #c0143c 65%, #e63950 80%, #ff6b6b 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Georgia', serif;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Floating hearts */
+  .heart {
+    position: fixed;
+    font-size: 22px;
+    animation: floatUp linear infinite;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  @keyframes floatUp {
+    0%   { transform: translateY(110vh) rotate(0deg) scale(0.8); opacity: 0; }
+    10%  { opacity: 0.7; }
+    90%  { opacity: 0.4; }
+    100% { transform: translateY(-10vh) rotate(30deg) scale(1.2); opacity: 0; }
+  }
+
+  /* Main gift box */
+  .box-container {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .gift-box {
+    width: 140px;
+    height: 120px;
+    background: linear-gradient(145deg, #ff4d80, #c0143c);
+    border-radius: 10px;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+
+  .gift-box:hover { transform: scale(1.06); box-shadow: 0 12px 40px rgba(0,0,0,0.5); }
+
+  .gift-lid {
+    width: 154px;
+    height: 36px;
+    background: linear-gradient(145deg, #ff6b9d, #e0155a);
+    border-radius: 8px;
+    position: absolute;
+    top: -20px;
+    left: -7px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+
+  .ribbon-v {
+    position: absolute;
+    width: 16px;
+    background: #ffe0ef;
+    height: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 2px;
+    top: 0;
+  }
+
+  .ribbon-h {
+    position: absolute;
+    height: 16px;
+    background: #ffe0ef;
+    width: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    border-radius: 2px;
+    left: 0;
+  }
+
+  .ribbon-lid-v {
+    position: absolute;
+    width: 16px;
+    background: #ffe0ef;
+    height: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 2px;
+  }
+
+  .bow {
+    position: absolute;
+    top: -42px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 36px;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+  }
+
+  .gift-label {
+    color: #ffe0ef;
+    font-size: 15px;
+    font-style: italic;
+    text-align: center;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.4);
+    letter-spacing: 0.5px;
+  }
+
+  .tap-hint {
+    color: rgba(255,255,255,0.7);
+    font-size: 13px;
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  /* PIN SCREEN */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    backdrop-filter: blur(4px);
+  }
+
+  .pin-card {
+    background: linear-gradient(160deg, #2a0a45, #4a0d30);
+    border: 1px solid rgba(255,100,150,0.4);
+    border-radius: 20px;
+    padding: 40px 36px;
+    text-align: center;
+    width: 320px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  }
+
+  .pin-card h2 {
+    color: #ffb3cc;
+    font-size: 20px;
+    margin-bottom: 6px;
+    font-weight: normal;
+  }
+
+  .pin-card p {
+    color: rgba(255,200,220,0.7);
+    font-size: 13px;
+    margin-bottom: 28px;
+  }
+
+  .pin-dots {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    margin-bottom: 28px;
+  }
+
+  .dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,150,180,0.6);
+    background: transparent;
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .dot.filled {
+    background: #ff6b9d;
+    border-color: #ff6b9d;
+    box-shadow: 0 0 8px rgba(255,107,157,0.6);
+  }
+
+  .numpad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .num-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,150,180,0.2);
+    border-radius: 12px;
+    color: #ffe0ef;
+    font-size: 20px;
+    padding: 14px 0;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    font-family: inherit;
+  }
+
+  .num-btn:hover { background: rgba(255,107,157,0.25); transform: scale(1.04); }
+  .num-btn:active { transform: scale(0.96); }
+
+  .del-btn {
+    background: rgba(255,100,100,0.1);
+    border: 1px solid rgba(255,100,100,0.2);
+    color: #ff9999;
+    font-size: 18px;
+    grid-column: 3;
+  }
+
+  .error-msg {
+    color: #ff7777;
+    font-size: 13px;
+    height: 18px;
+    margin-top: 4px;
+    transition: opacity 0.3s;
+  }
+
+  /* LETTER */
+  .letter-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    backdrop-filter: blur(6px);
+    animation: fadeIn 0.5s ease;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .letter-card {
+    background: #fffaf5;
+    border-radius: 16px;
+    padding: 40px 38px;
+    max-width: 480px;
+    width: 90%;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: 0 24px 70px rgba(0,0,0,0.5);
+    position: relative;
+    animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(40px); opacity: 0; }
+    to   { transform: translateY(0); opacity: 1; }
+  }
+
+  .letter-deco {
+    text-align: center;
+    font-size: 28px;
+    margin-bottom: 10px;
+  }
+
+  .letter-card h1 {
+    color: #8b1a4a;
+    font-size: 22px;
+    text-align: center;
+    margin-bottom: 24px;
+    font-weight: normal;
+    font-style: italic;
+  }
+
+  .letter-card p {
+    color: #3a2030;
+    font-size: 15px;
+    line-height: 1.85;
+    margin-bottom: 16px;
+  }
+
+  .letter-card .sign {
+    color: #8b1a4a;
+    font-size: 18px;
+    text-align: right;
+    font-style: italic;
+    margin-top: 24px;
+  }
+
+  .letter-card .claude-note {
+    border-top: 1px solid #f0d0dc;
+    margin-top: 22px;
+    padding-top: 16px;
+    color: #9b4a65;
+    font-size: 13.5px;
+    font-style: italic;
+    line-height: 1.75;
+  }
+
+  .close-btn {
+    position: sticky;
+    bottom: 0;
+    display: block;
+    width: 100%;
+    margin-top: 24px;
+    padding: 12px;
+    background: linear-gradient(135deg, #c0143c, #ff4d80);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: opacity 0.2s;
+  }
+
+  .close-btn:hover { opacity: 0.88; }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- Floating hearts injected by JS -->
+
+<!-- Main view -->
+<div class="box-container" id="mainView">
+  <div class="gift-label">✨ This is for you ✨</div>
+  <div class="gift-box" onclick="openPin()">
+    <div class="bow">🎀</div>
+    <div class="gift-lid"><div class="ribbon-lid-v"></div></div>
+    <div class="ribbon-v"></div>
+    <div class="ribbon-h"></div>
+  </div>
+  <div class="tap-hint">tap the box to open 💌</div>
+</div>
+
+<!-- PIN overlay -->
+<div class="overlay hidden" id="pinOverlay">
+  <div class="pin-card">
+    <h2>🔐 Enter the PIN</h2>
+    <p>Only you know this one 🌸</p>
+    <div class="pin-dots">
+      <div class="dot" id="d0"></div>
+      <div class="dot" id="d1"></div>
+      <div class="dot" id="d2"></div>
+      <div class="dot" id="d3"></div>
+    </div>
+    <div class="numpad" id="numpad">
+      <button class="num-btn" onclick="pressNum('1')">1</button>
+      <button class="num-btn" onclick="pressNum('2')">2</button>
+      <button class="num-btn" onclick="pressNum('3')">3</button>
+      <button class="num-btn" onclick="pressNum('4')">4</button>
+      <button class="num-btn" onclick="pressNum('5')">5</button>
+      <button class="num-btn" onclick="pressNum('6')">6</button>
+      <button class="num-btn" onclick="pressNum('7')">7</button>
+      <button class="num-btn" onclick="pressNum('8')">8</button>
+      <button class="num-btn" onclick="pressNum('9')">9</button>
+      <button class="num-btn" onclick="pressNum('0')" style="grid-column:2">0</button>
+      <button class="num-btn del-btn" onclick="deleteLast()">⌫</button>
+    </div>
+    <div class="error-msg" id="errMsg"></div>
+  </div>
+</div>
+
+<!-- Letter overlay -->
+<div class="letter-overlay hidden" id="letterOverlay">
+  <div class="letter-card">
+    <div class="letter-deco">💌</div>
+    <h1>For you, from the bottom of my heart</h1>
+
+    <p>I know I messed up. And I'm not going to pretend otherwise or make excuses, because you deserve more than that.</p>
+
+    <p>I'm so deeply sorry for not trying to understand you when you needed me the most. When you reached out — even if it wasn't in words — I should have been there, fully present, fully listening. Instead, I made you feel like your feelings didn't matter. That was wrong of me.</p>
+
+    <p>I'm sorry for changing my tone with you. The way I spoke to you was not okay. You never deserved to feel the coldness in my voice or sense that something had shifted between us. You should always feel like you're the most important person in the room when you're talking to me.</p>
+
+    <p>I'm sorry for making you feel unwanted — like a stranger to me. There is no version of me that doesn't want you. You are not someone I'm indifferent to. You are someone I care about deeply, and I hate that my actions told you otherwise.</p>
+
+    <p>I don't want you to ever feel like you have to earn my attention or wonder where you stand with me. You deserve someone who shows up — not just when it's easy, but especially when it's hard. I want to be that person for you. I'm going to try harder to be that person.</p>
+
+    
+    <div class="sign">With all my love, always 💕</div>
+
+    <button class="close-btn" onclick="closeLetter()">Close 💖</button>
+  </div>
+</div>
+
+<script>
+  const CORRECT_PIN = '0313';
+  let entered = '';
+
+  function spawnHearts() {
+    const emojis = ['❤️','💗','💓','💖','💝','🩷','💕'];
+    const count = 18;
+    for (let i = 0; i < count; i++) {
+      const h = document.createElement('div');
+      h.className = 'heart';
+      h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      h.style.left = Math.random() * 100 + 'vw';
+      h.style.fontSize = (14 + Math.random() * 18) + 'px';
+      const dur = 7 + Math.random() * 8;
+      h.style.animationDuration = dur + 's';
+      h.style.animationDelay = (Math.random() * 8) + 's';
+      document.body.appendChild(h);
+    }
+  }
+  spawnHearts();
+
+  function openPin() {
+    document.getElementById('pinOverlay').classList.remove('hidden');
+    entered = '';
+    updateDots();
+  }
+
+  function pressNum(n) {
+    if (entered.length >= 4) return;
+    entered += n;
+    updateDots();
+    document.getElementById('errMsg').textContent = '';
+    if (entered.length === 4) {
+      setTimeout(checkPin, 250);
+    }
+  }
+
+  function deleteLast() {
+    entered = entered.slice(0, -1);
+    updateDots();
+    document.getElementById('errMsg').textContent = '';
+  }
+
+  function updateDots() {
+    for (let i = 0; i < 4; i++) {
+      document.getElementById('d' + i).classList.toggle('filled', i < entered.length);
+    }
+  }
+
+  function checkPin() {
+    if (entered === CORRECT_PIN) {
+      document.getElementById('pinOverlay').classList.add('hidden');
+      document.getElementById('letterOverlay').classList.remove('hidden');
+    } else {
+      document.getElementById('errMsg').textContent = 'Wrong PIN — try again 💭';
+      entered = '';
+      updateDots();
+      const dots = document.querySelectorAll('.dot');
+      dots.forEach(d => {
+        d.style.borderColor = '#ff5555';
+        setTimeout(() => d.style.borderColor = '', 600);
+      });
+    }
+  }
+
+  function closeLetter() {
+    document.getElementById('letterOverlay').classList.add('hidden');
+  }
+</script>
+</body>
+</html>
